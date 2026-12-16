@@ -24,12 +24,12 @@ export default function Navbar({ brand }: { brand: string }) {
           {links.map(l => <Link key={l.href} href={l.href} className="hover:text-mocha transition">{l.label}</Link>)}
           <Link href="/book" className="bg-charcoal text-ivory px-5 py-2.5 rounded-full hover:bg-mocha transition">Book Now</Link>
         </nav>
-        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
+        <button className="md:hidden p-2 -mr-2 rounded-full hover:bg-beige/50" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={24} /> : <Menu size={24} />}</button>
       </div>
       {open && (
-        <div className="md:hidden bg-ivory border-t border-mocha/15 px-5 py-4 flex flex-col gap-3">
-          {links.map(l => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-1">{l.label}</Link>)}
-          <Link href="/book" onClick={() => setOpen(false)} className="bg-charcoal text-ivory text-center px-5 py-3 rounded-full">Book Now</Link>
+        <div className="md:hidden bg-ivory border-t border-mocha/15 px-5 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col shadow-soft max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          {links.map(l => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3.5 border-b border-beige/70 text-[15px] active:text-mocha">{l.label}</Link>)}
+          <Link href="/book" onClick={() => setOpen(false)} className="bg-charcoal text-ivory text-center px-5 py-3.5 rounded-full mt-4 text-sm">Book Now</Link>
         </div>
       )}
     </header>

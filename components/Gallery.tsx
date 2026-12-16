@@ -29,12 +29,12 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
     <div>
       {/* category filter */}
       {services.length > 1 && (
-        <div className="flex gap-2 flex-wrap justify-center mb-8">
+        <div className="flex gap-2 flex-wrap justify-center mb-6 sm:mb-8">
           <button onClick={() => { setFilter('all'); setVisible(50); }}
-            className={`px-5 py-2 rounded-full text-xs uppercase tracking-widest border transition ${filter === 'all' ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>All</button>
+            className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest border transition ${filter === 'all' ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>All</button>
           {services.map(s => (
             <button key={s.id} onClick={() => { setFilter(s.id); setVisible(50); }}
-              className={`px-5 py-2 rounded-full text-xs uppercase tracking-widest border transition ${filter === s.id ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>{s.name}</button>
+              className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest border transition ${filter === s.id ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>{s.name}</button>
           ))}
         </div>
       )}
