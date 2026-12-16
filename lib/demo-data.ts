@@ -54,7 +54,21 @@ export const defaultSettings: Record<string, string> = {
   events_cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1400&auto=format&fit=crop',
   kids_cover: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=1400&auto=format&fit=crop',
   about_difference: 'We shoot fewer weddings so each couple gets our full heart, not a time slot.\nA dedicated kids & newborn specialist — patience trained, safety certified.\nCinematic colour science: every gallery graded like a film, not filtered like a feed.\nSame team from first call to final album — no freelancers you have never met.\nPreview within 48 hours, full gallery in 14 days — guaranteed in writing.',
-  equipment_list: 'Sony A7 IV & A7S III full-frame mirrorless cameras — dual shooters at every wedding\n85mm f/1.4 GM & 35mm f/1.4 GM lenses — creamy portraits, honest wide stories\nProfoto B10 & Godox AD200Pro lighting — soft, flattering light anywhere\nDJI Mini 4 Pro drone — sweeping venue & venue-establishing aerials\nRode & DJI wireless audio — crystal-clear vows and speeches\nCalibrated editing suite — film-grade colour, premium retouching',
+  equipment_list: `Lead Cinematographer
+Camera: Nikon Z8
+Lenses: 17-28mm f/2.8, 35mm f/1.4, 50mm f/1.4, 85mm f/1.4
+
+Lead Candid Photographer
+Camera: Nikon Z8 or Nikon Z7 II
+Lenses: 17-28mm f/2.8, 35mm f/1.4, 50mm f/1.2, 85mm f/1.2
+
+Traditional Photographer
+Camera: Nikon Z6 III or Nikon Z7 II
+Lenses: 28-75mm f/2.8
+
+Traditional Videographer
+Camera: Nikon Z6 III or Nikon Z7 II
+Lenses: 28-75mm f/2.8`,
   team: JSON.stringify([
     { name: 'Manoj', role: 'Founder', bio: 'The vision behind Presence of Love — leads every shoot with heart, craft and calm.', photo: '' },
     { name: 'Srikanth', role: 'Co-founder', bio: 'Keeps every celebration running beautifully — from first enquiry to final gallery delivery.', photo: '' },

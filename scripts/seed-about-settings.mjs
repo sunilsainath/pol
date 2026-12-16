@@ -12,12 +12,21 @@ A dedicated kids & newborn specialist — patience trained, safety certified.
 Cinematic colour science: every gallery graded like a film, not filtered like a feed.
 Same team from first call to final album — no freelancers you have never met.
 Preview within 48 hours, full gallery in 14 days — guaranteed in writing.`,
-  equipment_list: `Sony A7 IV & A7S III full-frame mirrorless cameras — dual shooters at every wedding
-85mm f/1.4 GM & 35mm f/1.4 GM lenses — creamy portraits, honest wide stories
-Profoto B10 & Godox AD200Pro lighting — soft, flattering light anywhere
-DJI Mini 4 Pro drone — sweeping venue & venue-establishing aerials
-Rode & DJI wireless audio — crystal-clear vows and speeches
-Calibrated editing suite — film-grade colour, premium retouching`,
+  equipment_list: `Lead Cinematographer
+Camera: Nikon Z8
+Lenses: 17-28mm f/2.8, 35mm f/1.4, 50mm f/1.4, 85mm f/1.4
+
+Lead Candid Photographer
+Camera: Nikon Z8 or Nikon Z7 II
+Lenses: 17-28mm f/2.8, 35mm f/1.4, 50mm f/1.2, 85mm f/1.2
+
+Traditional Photographer
+Camera: Nikon Z6 III or Nikon Z7 II
+Lenses: 28-75mm f/2.8
+
+Traditional Videographer
+Camera: Nikon Z6 III or Nikon Z7 II
+Lenses: 28-75mm f/2.8`,
   team: JSON.stringify([
     { name: 'Sunil', role: 'Founder & Lead Photographer', bio: '10+ years turning weddings into cinema. Believes the best poses are the unposed ones.', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop' },
     { name: 'Priya Sharma', role: 'Kids & Newborn Specialist', bio: 'Trained in newborn safety and happier with toddlers than most adults. Patience is her superpower.', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=600&auto=format&fit=crop' },
