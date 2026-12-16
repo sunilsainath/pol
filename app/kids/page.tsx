@@ -1,17 +1,27 @@
 import Gallery from '@/components/Gallery';
-import { getGallery, getServices } from '@/lib/data';
+import GalleryHero from '@/components/GalleryHero';
+import { getGallery, getServices, getSettings } from '@/lib/data';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Kids Gallery', description: 'Kids portraits, baby, newborn, maternity and family photography.' };
 
+const fmt = (d?: string) => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
+
 export default async function KidsPage() {
-  const [images, services] = await Promise.all([getGallery('kids'), getServices('kids')]);
+  const [images, services, settings] = await Promise.all([getGallery('kids'), getServices('kids'), getSettings()]);
+  const updated = fmt(images.map(i => i.created_at).sort().at(-1));
   return (
-    <div className="max-w-7xl mx-auto px-5 py-14">
-      <p className="tracking-[0.3em] text-xs uppercase text-mocha text-center">Gallery</p>
-      <h1 className="font-serif text-5xl text-center mt-2">Kids & Family</h1>
-      <p className="text-center text-charcoal/65 max-w-2xl mx-auto mt-4">Playful yet elegant — newborns, babies, maternity and family stories kept forever.</p>
-      <div className="mt-10"><Gallery images={images} services={services} /></div>
+    <div>
+      <GalleryHero
+        title="Kids & Family"
+        kicker="Kids · Newborn · Maternity"
+        intro="Playful yet elegant — a collection of portraits, newborn first days, baby milestones and growing families. Every photograph is captured gently, with patience and a little bit of wonder."
+        cover={settings.kids_cover}
+        updated={updated}
+      />
+      <div className="max-w-6xl mx-auto px-5 py-10">
+        <Gallery images={images} services={services} />
+      </div>
     </div>
   );
 }

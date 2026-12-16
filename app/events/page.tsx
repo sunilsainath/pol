@@ -1,17 +1,27 @@
 import Gallery from '@/components/Gallery';
-import { getGallery, getServices } from '@/lib/data';
+import GalleryHero from '@/components/GalleryHero';
+import { getGallery, getServices, getSettings } from '@/lib/data';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Events Gallery', description: 'Weddings, pre-wedding, birthday, traditional, corporate and family photography.' };
 
+const fmt = (d?: string) => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
+
 export default async function EventsPage() {
-  const [images, services] = await Promise.all([getGallery('events'), getServices('events')]);
+  const [images, services, settings] = await Promise.all([getGallery('events'), getServices('events'), getSettings()]);
+  const updated = fmt(images.map(i => i.created_at).sort().at(-1));
   return (
-    <div className="max-w-7xl mx-auto px-5 py-14">
-      <p className="tracking-[0.3em] text-xs uppercase text-mocha text-center">Gallery</p>
-      <h1 className="font-serif text-5xl text-center mt-2">Events</h1>
-      <p className="text-center text-charcoal/65 max-w-2xl mx-auto mt-4">Weddings, celebrations and rituals — every frame curated directly from our published collection. Tap any photograph to view it full-screen.</p>
-      <div className="mt-10"><Gallery images={images} services={services} /></div>
+    <div>
+      <GalleryHero
+        title="Events"
+        kicker="Family · Weddings · Celebrations"
+        intro="Weddings, pre-weddings, birthdays, rituals and corporate stories — every frame in this collection is published directly from our studio archive. No albums to click through; simply scroll and let the moments unfold."
+        cover={settings.events_cover}
+        updated={updated}
+      />
+      <div className="max-w-6xl mx-auto px-5 py-10">
+        <Gallery images={images} services={services} />
+      </div>
     </div>
   );
 }

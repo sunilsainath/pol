@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${s.brand_name} | ${s.tagline}`, template: `%s | ${s.brand_name}` },
     description: s.tagline + ' Premium wedding, kids, newborn, maternity and corporate photography.',
     openGraph: { title: s.brand_name, description: s.tagline, type: 'website' },
-    icons: { icon: '/logo.png', apple: '/logo.png' },
+    icons: { icon: '/logo.svg', apple: '/logo.svg' },
   };
 }
 
