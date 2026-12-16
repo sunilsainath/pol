@@ -4,13 +4,45 @@ import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryImage, Service } from '@/lib/types';
 
+const DEFAULT_RATIO = 1.25; // width / height estimate until image loads
+
+function useColumnCount() {
+  const [cols, setCols] = useState(3);
+  useEffect(() => {
+    const calc = () => {
+      const w = window.innerWidth;
+      setCols(w >= 1024 ? 3 : w >= 640 ? 2 : 1);
+    };
+    calc();
+    window.addEventListener('resize', calc);
+    return () => window.removeEventListener('resize', calc);
+  }, []);
+  return cols;
+}
+
+/** Distribute photos into columns: each next photo goes to the currently shortest column. */
+function distribute(items: GalleryImage[], cols: number, ratios: Record<string, number>) {
+  const columns: { item: GalleryImage; index: number }[][] = Array.from({ length: cols }, () => []);
+  const heights = new Array(cols).fill(0);
+  items.forEach((item, index) => {
+    let shortest = 0;
+    for (let c = 1; c < cols; c++) if (heights[c] < heights[shortest]) shortest = c;
+    columns[shortest].push({ item, index });
+    heights[shortest] += 1 / (ratios[item.id] || DEFAULT_RATIO);
+  });
+  return columns;
+}
+
 export default function Gallery({ images, services }: { images: GalleryImage[]; services: Service[] }) {
   const [filter, setFilter] = useState<string>('all');
   const [visible, setVisible] = useState(12);
   const [light, setLight] = useState<number | null>(null);
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const cols = useColumnCount();
 
   const filtered = useMemo(() => filter === 'all' ? images : images.filter(g => g.service_id === filter), [images, filter]);
   const shown = filtered.slice(0, visible);
+  const columns = useMemo(() => distribute(shown, cols, ratios), [shown, cols, ratios]);
   const active = light !== null ? shown[light] : null;
 
   useEffect(() => {
@@ -40,16 +72,28 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
 
       {shown.length === 0 && <p className="text-center text-mocha py-16">No photographs yet in this collection. Check back soon.</p>}
 
-      {/* clean masonry — photos only, like an editorial gallery */}
-      <div className="masonry !gap-3 [column-gap:0.75rem]">
-        {shown.map((g, idx) => (
-          <button key={g.id} onClick={() => setLight(idx)}
-            className="group relative block w-full overflow-hidden bg-beige/40 [margin-bottom:0.75rem] focus:outline-none">
-            <Image src={g.thumbnail_path || g.image_path} alt={g.title || 'Photograph'} width={900} height={1100}
-              className="w-full h-auto object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-              sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" loading="lazy" />
-            <span className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/15 transition" />
-          </button>
+      {/* balanced masonry — columns filled by shortest height so there are no gaps */}
+      <div className="flex gap-3 sm:gap-4 items-start">
+        {columns.map((col, ci) => (
+          <div key={ci} className="flex-1 min-w-0 flex flex-col gap-3 sm:gap-4">
+            {col.map(({ item: g, index }) => (
+              <button key={g.id} onClick={() => setLight(index)}
+                className="group relative block w-full overflow-hidden bg-beige/40 focus:outline-none">
+                <Image src={g.thumbnail_path || g.image_path} alt={g.title || 'Photograph'}
+                  width={1200} height={Math.round(1200 / (ratios[g.id] || DEFAULT_RATIO))}
+                  onLoad={e => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth && img.naturalHeight) {
+                      const r = img.naturalWidth / img.naturalHeight;
+                      setRatios(prev => Math.abs((prev[g.id] || 0) - r) > 0.02 ? { ...prev, [g.id]: r } : prev);
+                    }
+                  }}
+                  className="w-full h-auto object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+                  sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" loading="lazy" />
+                <span className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/15 transition" />
+              </button>
+            ))}
+          </div>
         ))}
       </div>
 
