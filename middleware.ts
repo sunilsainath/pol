@@ -1,16 +1,34 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 
-// Lightweight admin guard: require supabase auth cookie presence.
-// Full role checks happen server-side in admin pages/APIs.
-export function middleware(req: NextRequest) {
-  if (req.nextUrl.pathname.startsWith('/admin') && !req.nextUrl.pathname.startsWith('/admin/login')) {
-    const hasSession = req.cookies.has('sb-access-token') || req.cookies.getAll().some(c => c.name.startsWith('sb-'));
-    // Allow through if Supabase not configured (demo mode shows login hint) — pages will handle.
-    if (!hasSession && process.env.NEXT_PUBLIC_SUPABASE_URL) {
-      // still allow rendering; client will redirect. Don't hard-block to avoid cookie-name brittleness.
-    }
+// Refreshes the Supabase auth session cookies for admin routes so the server-side
+// guard in app/admin/(panel)/layout.tsx always sees a valid, fresh session.
+export async function middleware(req: NextRequest) {
+  let res = NextResponse.next({ request: req });
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return res;
   }
-  return NextResponse.next();
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll() { return req.cookies.getAll(); },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => req.cookies.set(name, value));
+          res = NextResponse.next({ request: req });
+          cookiesToSet.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
+        },
+      },
+    }
+  );
+
+  // Touch the session so expired tokens get refreshed before rendering.
+  await supabase.auth.getUser();
+  return res;
 }
+
 export const config = { matcher: ['/admin/:path*'] };
