@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import HeroCarousel from '@/components/HeroCarousel';
+import SqueezeHero from '@/components/SqueezeHero';
 import Testimonials from '@/components/Testimonials';
 import { getGallery, getServices, getSettings, getSlides, getTestimonials } from '@/lib/data';
 
@@ -10,7 +10,10 @@ export default async function Home() {
   ]);
   return (
     <div>
-      <HeroCarousel slides={slides} />
+      {/* Hero squeeze carousel — dynamic from carousel_slides */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-5 pt-5 sm:pt-9">
+        <SqueezeHero slides={slides} />
+      </section>
 
       {/* Category containers */}
       <section className="max-w-7xl mx-auto px-4 sm:px-5 mt-10 sm:mt-16 grid md:grid-cols-2 gap-4 sm:gap-6">
