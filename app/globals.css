@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --ivory:#F5EDE4; --mocha:#8A6654; --charcoal:#292522; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ivory text-charcoal font-sans antialiased; }
+.font-serif { font-family: "Cormorant Garamond","Playfair Display",Georgia,serif; }
+.editorial-line { height:1px; background:linear-gradient(90deg,transparent,#8A6654,transparent); opacity:.4; }
+.img-zoom img { transition: transform 1.2s cubic-bezier(.19,1,.22,1); }
+.img-zoom:hover img { transform: scale(1.06); }
+.masonry { columns: 1; column-gap: 1.25rem; }
+@media(min-width:640px){ .masonry{columns:2;} }
+@media(min-width:1024px){ .masonry{columns:3;} }
+.masonry > * { break-inside: avoid; margin-bottom:1.25rem; }
+.fade-up { animation: fadeUp .9s ease both; }
+@keyframes fadeUp { from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:none;} }
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
