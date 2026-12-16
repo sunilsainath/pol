@@ -7,7 +7,7 @@ import type { GalleryImage, Service } from '@/lib/types';
 // All gallery thumbnails share one uniform 4:5 portrait frame.
 export default function Gallery({ images, services }: { images: GalleryImage[]; services: Service[] }) {
   const [filter, setFilter] = useState<string>('all');
-  const [visible, setVisible] = useState(12);
+  const [visible, setVisible] = useState(50);
   const [light, setLight] = useState<number | null>(null);
 
   const filtered = useMemo(() => filter === 'all' ? images : images.filter(g => g.service_id === filter), [images, filter]);
@@ -30,10 +30,10 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
       {/* category filter */}
       {services.length > 1 && (
         <div className="flex gap-2 flex-wrap justify-center mb-8">
-          <button onClick={() => { setFilter('all'); setVisible(12); }}
+          <button onClick={() => { setFilter('all'); setVisible(50); }}
             className={`px-5 py-2 rounded-full text-xs uppercase tracking-widest border transition ${filter === 'all' ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>All</button>
           {services.map(s => (
-            <button key={s.id} onClick={() => { setFilter(s.id); setVisible(12); }}
+            <button key={s.id} onClick={() => { setFilter(s.id); setVisible(50); }}
               className={`px-5 py-2 rounded-full text-xs uppercase tracking-widest border transition ${filter === s.id ? 'bg-charcoal text-ivory border-charcoal' : 'border-mocha/30 hover:border-mocha'}`}>{s.name}</button>
           ))}
         </div>
@@ -42,13 +42,13 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
       {shown.length === 0 && <p className="text-center text-mocha py-16">No photographs yet in this collection. Check back soon.</p>}
 
       {/* uniform grid — every photo is cropped to the exact same 4:5 frame */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
         {shown.map((g, idx) => (
           <button key={g.id} onClick={() => setLight(idx)} aria-label={g.title || 'View photograph'}
             className="group relative block w-full overflow-hidden bg-beige/40 aspect-[4/5] focus:outline-none">
             <Image src={g.thumbnail_path || g.image_path} alt={g.title || 'Photograph'} fill
               className="object-cover object-center transition duration-700 ease-out group-hover:scale-[1.04]"
-              sizes="(max-width:640px) 50vw, (max-width:1024px) 50vw, 33vw" loading="lazy" />
+              sizes="(max-width:640px) 50vw, (max-width:1024px) 50vw, 20vw" loading="lazy" />
             <span className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/15 transition" />
           </button>
         ))}
@@ -56,7 +56,7 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
 
       {visible < filtered.length && (
         <div className="text-center mt-12">
-          <button onClick={() => setVisible(v => v + 12)}
+          <button onClick={() => setVisible(v => v + 20)}
             className="px-10 py-3.5 rounded-full border border-charcoal text-xs uppercase tracking-[0.25em] hover:bg-charcoal hover:text-ivory transition">
             Load More Photos
           </button>
