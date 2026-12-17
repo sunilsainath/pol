@@ -569,9 +569,9 @@ export function CardPack({ packs, className = "" }: Props) {
           <span className="pack-body absolute inset-x-0 top-[13%] bottom-0 block drop-shadow-[0_30px_30px_rgba(0,0,0,0.3)]" style={{ clipPath: BODY_CLIP, ...foil(pack.color) }}>
             {/* The mouth of the pack, dark inside, opening behind the tear. */}
             <span ref={mouth} className="absolute inset-x-0 top-0 block h-[4.5%] [background:linear-gradient(to_bottom,rgba(40,6,28,0.55),rgba(40,6,28,0.18)_55%,transparent)]" style={{ clipPath: "inset(0 100% 0 0)" }} />
-            <span className="absolute inset-x-[10%] top-[9%] flex items-baseline justify-between gap-2 text-white">
-              <span className="text-[clamp(1.35rem,3vw,2.3rem)] leading-none font-bold tracking-[-0.04em]">{pack.name}</span>
-              <span className="shrink-0 text-[11px] font-medium opacity-75">{pack.cards.length} cards</span>
+            <span className="absolute inset-x-[9%] top-[9%] flex items-baseline justify-between gap-1.5 text-white">
+              <span className="min-w-0 truncate whitespace-nowrap text-[clamp(0.85rem,2vw,1.25rem)] leading-none font-bold tracking-[-0.02em]">{pack.name}</span>
+              <span className="shrink-0 text-[9px] font-medium opacity-75 sm:text-[10px]">{pack.cards.length} cards</span>
             </span>
             {/* The brand emblem: our original logo, unaltered, on the foil. */}
             {/* eslint-disable-next-line @next/next/no-img-element -- pack emblem */}
