@@ -1,15 +1,15 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { X, ChevronLeft, ChevronRight, Mouse } from 'lucide-react';
-import type { GalleryImage, Service } from '@/lib/types';
+import { X, ChevronLeft, ChevronRight, Mouse, Quote, Star } from 'lucide-react';
+import type { GalleryImage, Service, Testimonial } from '@/lib/types';
 
 /**
  * Scroll-driven spiral gallery.
  * Photos sit around an expanding 3D helix; scrolling unwinds the spiral while
  * every frame keeps the same 4:5 dimensions. Clicking any photo opens the lightbox.
  */
-export default function Gallery({ images, services }: { images: GalleryImage[]; services: Service[] }) {
+export default function Gallery({ images, services, testimonials = [] }: { images: GalleryImage[]; services: Service[]; testimonials?: Testimonial[] }) {
   const [filter, setFilter] = useState<string>('all');
   const [light, setLight] = useState<number | null>(null);
 
@@ -23,6 +23,16 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
   const filtered = useMemo(() => filter === 'all' ? images : images.filter(g => g.service_id === filter), [images, filter]);
   const shown = filtered;
   const active = light !== null ? shown[light] : null;
+
+  // Pick the client note that belongs to this photo: first a testimonial for the
+  // same photography category, then fall back to cycling through all published notes.
+  const note = useMemo(() => {
+    if (!active) return null;
+    if (!testimonials.length) return null;
+    const matches = active.service_id ? testimonials.filter(t => t.service_id === active.service_id) : [];
+    const pool = matches.length ? matches : testimonials;
+    return pool[(light ?? 0) % pool.length];
+  }, [active, testimonials, light]);
 
   // Reset card refs whenever the visible list changes.
   cardRefs.current = [];
@@ -196,26 +206,61 @@ export default function Gallery({ images, services }: { images: GalleryImage[]; 
         </div>
       )}
 
-      {/* full-screen lightbox — shows the full-resolution uncropped image */}
+      {/* full-screen lightbox — full-resolution image with the client's note beside it */}
       {active && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center" onClick={() => setLight(null)}>
-          <div className="absolute top-0 inset-x-0 flex items-center justify-between p-5 text-white/80 text-sm z-10">
+        <div className="fixed inset-0 z-[100] bg-black/95 overflow-y-auto md:overflow-hidden" onClick={() => setLight(null)}>
+          <div className="absolute top-0 inset-x-0 flex items-center justify-between p-4 sm:p-5 text-white/80 text-sm z-20">
             <span className="tracking-widest text-xs">{light! + 1} / {shown.length}</span>
             <button aria-label="Close" onClick={() => setLight(null)} className="w-10 h-10 rounded-full bg-white/10 grid place-items-center hover:bg-white/20"><X /></button>
           </div>
-          <button aria-label="Previous photo" className="absolute left-2 md:left-6 z-10 w-11 h-11 rounded-full bg-white/10 text-white grid place-items-center hover:bg-white/25"
-            onClick={e => { e.stopPropagation(); setLight((light! - 1 + shown.length) % shown.length); }}><ChevronLeft /></button>
-          <div className="relative w-full h-full max-w-6xl max-h-[86vh] m-auto p-4" onClick={e => e.stopPropagation()}>
-            <Image src={active.image_path} alt={active.title || ''} fill className="object-contain" sizes="100vw" priority />
-          </div>
-          <button aria-label="Next photo" className="absolute right-2 md:right-6 z-10 w-11 h-11 rounded-full bg-white/10 text-white grid place-items-center hover:bg-white/25"
-            onClick={e => { e.stopPropagation(); setLight((light! + 1) % shown.length); }}><ChevronRight /></button>
-          {(active.title || active.service?.name) && (
-            <div className="absolute bottom-0 inset-x-0 p-5 text-center text-white/85 text-sm bg-gradient-to-t from-black/80 to-transparent pt-14 pointer-events-none">
-              <span className="font-serif text-xl">{active.title}</span>
-              {active.service?.name && <span className="block text-xs tracking-widest uppercase text-blush mt-1">{active.service.name}</span>}
+
+          <div
+            className="min-h-full w-full flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-8 px-4 pt-16 pb-8 md:p-20"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* the photograph */}
+            <div className="relative w-full flex-1 h-[48svh] sm:h-[56svh] md:h-[80vh] min-h-[220px] max-w-5xl">
+              <Image src={active.image_path} alt={active.title || ''} fill className="object-contain" sizes="(max-width:768px) 100vw, 65vw" priority />
             </div>
-          )}
+
+            {/* the client's note */}
+            {note ? (
+              <aside key={note.id + active.id} className="fade-up relative w-full md:w-80 lg:w-[21rem] shrink-0 md:rotate-[1.2deg]">
+                <span aria-hidden className="absolute -top-3 left-8 h-6 w-20 -rotate-3 rounded-[2px] bg-blush/80 shadow-sm" />
+                <div className="bg-ivory text-charcoal rounded-2xl p-5 sm:p-7 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.65)]">
+                  <div className="flex items-center justify-between">
+                    <span className="tracking-[0.25em] text-[10px] uppercase text-mocha">Client Note</span>
+                    <Quote size={20} className="text-blush" />
+                  </div>
+                  {note.rating ? (
+                    <div className="flex gap-0.5 text-mocha mt-3" aria-label={`${note.rating} out of 5 stars`}>
+                      {Array.from({ length: note.rating }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}
+                    </div>
+                  ) : null}
+                  <p className="font-serif italic text-lg sm:text-xl leading-relaxed mt-3">“{note.feedback}”</p>
+                  <div className="editorial-line my-4" />
+                  <p className="font-medium text-sm">{note.client_name}</p>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-mocha mt-1">
+                    Client{active.service?.name ? ` · ${active.service.name}` : ''}
+                  </p>
+                  <p className="text-[11px] text-charcoal/50 mt-4">
+                    {active.title ? `“${active.title}” — ` : ''}Presence of Love
+                  </p>
+                </div>
+              </aside>
+            ) : (active.title || active.service?.name) ? (
+              <aside className="relative w-full md:w-72 shrink-0 text-white/85 text-center md:text-left">
+                <span className="font-serif text-2xl">{active.title}</span>
+                {active.service?.name && <span className="block text-[11px] tracking-[0.25em] uppercase text-blush mt-2">{active.service.name}</span>}
+              </aside>
+            ) : null}
+          </div>
+
+          {/* navigation */}
+          <button aria-label="Previous photo" className="fixed left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 text-white grid place-items-center hover:bg-white/25 backdrop-blur-sm"
+            onClick={e => { e.stopPropagation(); setLight((light! - 1 + shown.length) % shown.length); }}><ChevronLeft /></button>
+          <button aria-label="Next photo" className="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 text-white grid place-items-center hover:bg-white/25 backdrop-blur-sm"
+            onClick={e => { e.stopPropagation(); setLight((light! + 1) % shown.length); }}><ChevronRight /></button>
         </div>
       )}
     </div>
