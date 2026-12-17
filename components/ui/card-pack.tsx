@@ -577,19 +577,17 @@ export function CardPack({ packs, className = "" }: Props) {
               <span className="text-[clamp(1.35rem,3vw,2.3rem)] leading-none font-bold tracking-[-0.04em]">{pack.name}</span>
               <span className="shrink-0 text-[11px] font-medium opacity-75">{pack.cards.length} cards</span>
             </span>
-            {/* The emblem: a four-pointed star in polished metal. */}
-            <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute top-[34%] left-1/2 w-[46%] -translate-x-1/2 drop-shadow-[0_8px_10px_rgba(0,0,0,0.25)]">
-              <defs>
-                <linearGradient id={`metal-${which}`} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#ffffff" />
-                  <stop offset="0.35" stopColor="#c9d2ff" />
-                  <stop offset="0.55" stopColor="#ffd6f0" />
-                  <stop offset="0.8" stopColor="#9fb0d9" />
-                  <stop offset="1" stopColor="#ffffff" />
-                </linearGradient>
-              </defs>
-              <path d="M50 4 C56 34 66 44 96 50 C66 56 56 66 50 96 C44 66 34 56 4 50 C34 44 44 34 50 4 Z" fill={`url(#metal-${which})`} />
-            </svg>
+            {/* The brand emblem: our logo stamped into the foil. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- pack emblem */}
+            <img
+              src="/logo.png"
+              alt="Presence of Love"
+              draggable={false}
+              className="absolute top-[26%] left-1/2 aspect-square w-[46%] -translate-x-1/2 rounded-full object-cover shadow-[0_10px_18px_rgba(0,0,0,0.35)] ring-1 ring-white/50"
+            />
+            <span className="absolute inset-x-[8%] top-[62%] text-center text-[clamp(7px,0.85vw,9.5px)] font-semibold uppercase tracking-[0.22em] text-white/85">
+              Presence of Love
+            </span>
             <span className="absolute inset-x-[10%] bottom-[9%] text-[11px] font-medium text-white/75">Tear along the top to open</span>
           </span>
           {/* Light leaking out of the opening as it tears. */}
