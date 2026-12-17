@@ -541,14 +541,10 @@ export function CardPack({ packs, className = "" }: Props) {
               />
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 mix-blend-soft-light [background:radial-gradient(60%_45%_at_var(--cx,30%)_var(--cy,25%),rgba(255,255,255,0.8),transparent_70%)]" />
             </div>
-            {/* The back: a white-bordered card with the pack's colour inside, scattered with small stars. */}
-            <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[7%/5%] bg-[#f7f5f1] p-[6%] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.45)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <div className="relative size-full overflow-hidden rounded-[5%/3.5%]" style={{ background: pack.color }}>
-                <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_center,#fff_1.4px,transparent_1.6px)] [background-size:14px_14px]" />
-                <svg viewBox="0 0 100 100" className="absolute top-1/2 left-1/2 w-[38%] -translate-x-1/2 -translate-y-1/2 opacity-90">
-                  <path d="M50 4 C56 34 66 44 96 50 C66 56 56 66 50 96 C44 66 34 56 4 50 C34 44 44 34 50 4 Z" fill="none" stroke="#fff" strokeWidth="3" />
-                </svg>
-              </div>
+            {/* The back: the Presence of Love logo only, on a clean ivory card. */}
+            <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[7%/5%] bg-[#F7F3EC] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.45)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- card back emblem */}
+              <img src="/logo.png" alt="" draggable={false} className="aspect-square w-[84%] object-contain" />
             </div>
           </div>
         </div>
@@ -583,7 +579,7 @@ export function CardPack({ packs, className = "" }: Props) {
               src="/logo.png"
               alt="Presence of Love"
               draggable={false}
-              className="absolute top-[27%] left-1/2 aspect-square w-[52%] -translate-x-1/2 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.4)]"
+              className="absolute top-[30%] left-1/2 aspect-square w-[34%] -translate-x-1/2 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.4)]"
             />
             <span className="absolute inset-x-[10%] bottom-[9%] text-[11px] font-medium text-white/75">Tear along the top to open</span>
           </span>
