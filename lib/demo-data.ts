@@ -34,6 +34,25 @@ export const demoGallery: GalleryImage[] = [
   { id: 'k4', title: 'Giggle Box', description: 'Birthday', image_path: img('photo-1560785496-3c9d27877182', 1200), thumbnail_path: null, section: 'kids', service_id: 's-bday', is_featured: false, display_order: 4, is_published: true, created_at: new Date().toISOString() },
 ];
 
+const collectionDefs: { title: string; slug: string; description: string }[] = [
+  { title: 'Weddings Through Our Lens', slug: 'weddings-through-our-lens', description: 'Timeless wedding stories — the vows, the tears, the first dance.' },
+  { title: 'Emotions Captured', slug: 'emotions-captured', description: 'The unspoken looks, the quiet tears, the laughter in between.' },
+  { title: 'Moments That Spread Joy', slug: 'moments-that-spread-joy', description: 'Birthdays, celebrations and laughter that fills a room.' },
+  { title: 'Capturing First Steps', slug: 'capturing-first-steps', description: 'From wobbly steps to first birthdays — tiny milestones.' },
+  { title: 'The Haldi Chronicles', slug: 'the-haldi-chronicles', description: 'Vibrant turmeric mornings, rituals and the golden glow of tradition.' },
+  { title: 'Corporate Stories', slug: 'corporate-stories', description: 'Leadership, culture and the people behind the brand.' },
+  { title: 'A Beautiful Beginning', slug: 'a-beautiful-beginning', description: 'Maternity glow, fresh beginnings and the quiet wonder of what is next.' },
+  { title: 'Before Forever', slug: 'before-forever', description: 'Engagement shoots and pre-wedding sessions — the promise of forever.' },
+  { title: 'Movies Through Our Lens', slug: 'movies-through-our-lens', description: 'Cinematic frames that feel like film stills.' },
+  { title: 'Unposed Clicks', slug: 'unposed-clicks', description: 'No poses, no prompts. Just honest, in-between moments.' },
+  { title: 'Cake Smash Stories', slug: 'cake-smash-stories', description: 'First birthdays, tiny hands in frosting and joyful mess.' },
+];
+
+export const demoCollections = collectionDefs.map((c, i) => ({
+  id: `fc${i + 1}`, ...c, cover_image: demoGallery[(i * 2) % demoGallery.length].image_path,
+  display_order: i + 1, is_active: true,
+}));
+
 export const demoTestimonials: Testimonial[] = [
   { id: 't1', client_name: 'Aarav & Diya', feedback: 'They didn’t just take photos — they bottled our emotions. Every frame feels like poetry.', client_image: null, rating: 5, service_id: 's-wed', display_order: 1, is_published: true },
   { id: 't2', client_name: 'Meera S.', feedback: 'The newborn shoot was so gentle and patient. The pictures made us cry happy tears.', client_image: null, rating: 5, service_id: 's-new', display_order: 2, is_published: true },

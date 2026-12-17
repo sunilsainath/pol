@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { LayoutDashboard, Images, Layers, MessageSquareHeart, Inbox, Users, Settings, ScrollText } from 'lucide-react';
+import { LayoutDashboard, Images, Layers, LayoutGrid, MessageSquareHeart, Inbox, Users, Settings, ScrollText } from 'lucide-react';
 import { getAdmin } from '@/lib/auth';
 import LogoutButton from '@/components/LogoutButton';
 
@@ -9,6 +9,7 @@ const nav = [
   { href: '/admin/carousel', label: 'Carousel', icon: Images },
   { href: '/admin/gallery', label: 'Gallery', icon: Layers },
   { href: '/admin/categories', label: 'Categories', icon: Layers },
+  { href: '/admin/collections', label: 'Featured Categories', icon: LayoutGrid },
   { href: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareHeart },
   { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox },
   { href: '/admin/users', label: 'Users', icon: Users },

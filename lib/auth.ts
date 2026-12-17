@@ -5,9 +5,9 @@ export interface AdminSession { id: string; email: string; role: Role; full_name
 
 const perms: Record<Role, string[]> = {
   super_admin: ['*'],
-  gallery_manager: ['gallery.read', 'gallery.write', 'categories.read', 'categories.write'],
+  gallery_manager: ['gallery.read', 'gallery.write', 'categories.read', 'categories.write', 'featured.read', 'featured.write'],
   enquiry_manager: ['enquiries.read', 'enquiries.write'],
-  content_editor: ['carousel.read', 'carousel.write', 'testimonials.read', 'testimonials.write', 'settings.read', 'settings.write', 'about.write'],
+  content_editor: ['carousel.read', 'carousel.write', 'testimonials.read', 'testimonials.write', 'settings.read', 'settings.write', 'about.write', 'featured.read', 'featured.write'],
 };
 
 export function can(role: Role, perm: string) {

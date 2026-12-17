@@ -43,6 +43,15 @@ button, a, input, select, textarea { touch-action: manipulation; }
   h1, h2, h3 { overflow-wrap: anywhere; }
 }
 
+/* Card pack UI component animations */
+@keyframes pack-spin { to { rotate: 360deg; } }
+@keyframes pack-float { 0%, 100% { translate: 0 -6px; } 50% { translate: 0 6px; } }
+.pack-float { animation: pack-float 3.6s ease-in-out infinite; }
+.pack-rays { animation: pack-spin 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pack-float, .pack-rays { animation: none !important; }
+}
+
 /* Respect device safe areas (notched phones) */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }

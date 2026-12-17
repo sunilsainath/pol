@@ -2,11 +2,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import SqueezeHero from '@/components/SqueezeHero';
 import Testimonials from '@/components/Testimonials';
-import { getGallery, getServices, getSettings, getSlides, getTestimonials } from '@/lib/data';
+import FeaturedCollections from '@/components/FeaturedCollections';
+import { getAllCollectionImages, getCollections, getSettings, getSlides, getTestimonials } from '@/lib/data';
 
 export default async function Home() {
-  const [slides, settings, testimonials, featured] = await Promise.all([
-    getSlides(), getSettings(), getTestimonials(), getGallery(undefined, true)
+  const [slides, settings, testimonials, collections, collectionImages] = await Promise.all([
+    getSlides(), getSettings(), getTestimonials(), getCollections(), getAllCollectionImages()
   ]);
   return (
     <div>
@@ -45,18 +46,12 @@ export default async function Home() {
         <Link href="/about" className="inline-block mt-6 sm:mt-7 px-8 py-3 rounded-full bg-charcoal text-ivory text-sm hover:bg-mocha">About Us</Link>
       </section>
 
-      {/* Featured */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-5 mt-16 sm:mt-24">
-        <h2 className="font-serif text-3xl sm:text-4xl text-center">Featured Photography</h2>
-        <p className="text-center text-charcoal/60 text-sm sm:text-base mt-2">Handpicked frames, chosen with love</p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mt-6 sm:mt-8">
-          {featured.slice(0, 8).map(g => (
-            <div key={g.id} className="rounded-2xl overflow-hidden bg-white shadow-soft img-zoom">
-              <div className="relative aspect-[4/5]"><Image src={g.image_path} alt={g.title || 'Featured'} fill className="object-cover" sizes="(max-width:1024px) 50vw, 25vw" loading="lazy" /></div>
-              <div className="p-3 sm:p-4"><p className="font-serif text-base sm:text-lg truncate">{g.title}</p></div>
-            </div>
-          ))}
-        </div>
+      {/* Featured Photography — curated collections */}
+      <section id="featured" className="max-w-7xl mx-auto px-4 sm:px-5 mt-16 sm:mt-24 scroll-mt-20">
+        <p className="tracking-[0.3em] text-[10px] sm:text-xs uppercase text-mocha text-center">Curated Collections</p>
+        <h2 className="font-serif text-3xl sm:text-4xl text-center mt-2">Featured Photography</h2>
+        <p className="text-center text-charcoal/60 text-sm sm:text-base mt-2">Tap a story to open its pack of five photographs</p>
+        <FeaturedCollections collections={collections} images={collectionImages} />
       </section>
 
       {/* Booking CTA */}
