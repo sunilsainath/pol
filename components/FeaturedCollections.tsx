@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { X, Minimize2 } from 'lucide-react';
 import CardPack, { type Pack, type PackCard } from '@/components/ui/card-pack';
 import type { FeaturedCollection, FeaturedCollectionImage } from '@/lib/types';
 
@@ -49,6 +49,7 @@ export default function FeaturedCollections({
   images: FeaturedCollectionImage[];
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [fullIndex, setFullIndex] = useState<number | null>(null);
   const selected = collections.find(c => c.id === openId) || null;
 
   const byCollection = useMemo(() => {
@@ -75,10 +76,21 @@ export default function FeaturedCollections({
     return { name: label, color, cards };
   }, [selected, byCollection, collections]);
 
-  // Close on Escape, and lock background scroll while the popup is open.
+  const fullCard = fullIndex !== null && pack ? pack.cards[fullIndex] || null : null;
+
+  const closePopup = () => {
+    setOpenId(null);
+    setFullIndex(null);
+  };
+
+  // Escape minimizes a full-size photo first; a second Escape closes the pack popup.
   useEffect(() => {
     if (!openId) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenId(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (fullIndex !== null) setFullIndex(null);
+      else setOpenId(null);
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -86,7 +98,7 @@ export default function FeaturedCollections({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [openId]);
+  }, [openId, fullIndex]);
 
   return (
     <>
@@ -98,7 +110,7 @@ export default function FeaturedCollections({
             <button
               key={c.id}
               type="button"
-              onClick={() => setOpenId(c.id)}
+              onClick={() => { setFullIndex(null); setOpenId(c.id); }}
               aria-label={`Open ${c.title} photo pack`}
               className={`group relative block text-left overflow-hidden rounded-2xl sm:rounded-3xl shadow-soft img-zoom h-[230px] sm:h-[320px] lg:h-[340px] focus:outline-none focus-visible:ring-2 focus-visible:ring-mocha ${idx === 0 ? 'col-span-2' : ''}`}
             >
@@ -128,7 +140,7 @@ export default function FeaturedCollections({
           role="dialog"
           aria-modal="true"
           aria-label={`${selected.title} photo pack`}
-          onClick={() => setOpenId(null)}
+          onClick={closePopup}
         >
           <div
             className="relative w-full max-w-5xl h-[94svh] sm:h-[90svh] rounded-3xl overflow-hidden shadow-2xl bg-[#ecebe8] text-[#151515] flex flex-col"
@@ -139,7 +151,7 @@ export default function FeaturedCollections({
                 <p className="text-[10px] uppercase tracking-[0.25em] text-mocha">Featured Collection · Pack of {pack.cards.length}</p>
                 <h2 className="font-serif text-2xl sm:text-3xl leading-tight truncate">{selected.title}</h2>
               </div>
-              <button onClick={() => setOpenId(null)} aria-label="Close pack"
+              <button onClick={closePopup} aria-label="Close pack"
                 className="shrink-0 w-10 h-10 rounded-full bg-charcoal/10 hover:bg-charcoal/20 grid place-items-center transition">
                 <X size={20} />
               </button>
@@ -150,6 +162,7 @@ export default function FeaturedCollections({
                 <CardPack
                   key={selected.id}
                   packs={[pack]}
+                  onCardClick={setFullIndex}
                   className="[--pack-y:36%] [--again:#292522] [--card:min(10rem,38vw)] sm:[--card:min(11.5rem,40vw)]"
                 />
               ) : (
@@ -161,14 +174,54 @@ export default function FeaturedCollections({
 
             <div className="shrink-0 px-5 sm:px-8 py-3 flex items-center justify-between gap-3 text-[11px] sm:text-xs text-charcoal/60 border-t border-charcoal/10 bg-white/40">
               <span>Drag the top strip or click the pack to open · 5 photos in every pack</span>
-              <Link href={`/featured/${selected.slug}`} onClick={() => setOpenId(null)} className="shrink-0 underline hover:text-charcoal">
+              <Link href={`/featured/${selected.slug}`} onClick={closePopup} className="shrink-0 underline hover:text-charcoal">
                 Full collection →
               </Link>
             </div>
 
             {pack.cards.length === 0 && (
-              <button aria-label="Close" onClick={() => setOpenId(null)} className="absolute top-5 right-5 w-10 h-10 rounded-full bg-charcoal/10 grid place-items-center"><X size={20} /></button>
+              <button aria-label="Close" onClick={closePopup} className="absolute top-5 right-5 w-10 h-10 rounded-full bg-charcoal/10 grid place-items-center"><X size={20} /></button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Full-size photo lightbox — opened by clicking a dealt card; Minimize returns to the pack */}
+      {fullCard && (
+        <div
+          className="fixed inset-0 z-[120] flex flex-col bg-charcoal/95 backdrop-blur-md text-white"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${fullCard.name} full size`}
+          onClick={() => setFullIndex(null)}
+        >
+          <div className="shrink-0 flex items-center justify-between gap-4 px-4 sm:px-7 pt-4 sm:pt-5" onClick={e => e.stopPropagation()}>
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-blush">Presence of Love · Featured Photograph</p>
+              <p className="font-serif text-lg sm:text-2xl truncate">{fullCard.name}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFullIndex(null)}
+              className="shrink-0 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-white/20 transition"
+            >
+              <Minimize2 size={15} /> Minimize
+            </button>
+          </div>
+
+          <div className="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8">
+            {/* eslint-disable-next-line @next/next/no-img-element -- full-resolution photograph */}
+            <img
+              src={fullCard.src}
+              alt={fullCard.alt}
+              draggable={false}
+              className="max-h-full max-w-full object-contain rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] select-none"
+              onClick={e => e.stopPropagation()}
+            />
+          </div>
+
+          <div className="shrink-0 text-center pb-4 sm:pb-5 px-4 text-[11px] sm:text-xs text-white/50">
+            Press Esc or click outside the photo to minimize · {fullCard.no}
           </div>
         </div>
       )}

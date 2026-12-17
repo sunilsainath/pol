@@ -9,6 +9,8 @@ type Props = {
   /** The packs, opened one after another. Put the rare card last in each. */
   packs: Pack[];
   className?: string;
+  /** Runs when a dealt (face-up) card is clicked — used to open the photo full-screen. */
+  onCardClick?: (index: number) => void;
 };
 
 const SCENE = "cubic-bezier(0.76, 0, 0.24, 1)";
@@ -58,7 +60,7 @@ const SILVER =
  * away. The cards deal into a hand face down, turn over one by one, and the rare one comes last, in holo foil,
  * with its own burst. Every card tilts and shimmers under the pointer.
  */
-export function CardPack({ packs, className = "" }: Props) {
+export function CardPack({ packs, className = "", onCardClick }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const packEl = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -507,7 +509,19 @@ export function CardPack({ packs, className = "" }: Props) {
           ref={(node) => {
             cardEls.current[i] = node;
           }}
-          className={`group absolute top-[var(--pack-y,40%)] left-1/2 z-10 w-[var(--card,min(11.5rem,40vw))] [transform:translate(-50%,-50%)_scale(0.82)] [perspective:60rem] ${phase === "sealed" ? "invisible" : ""}`}
+          role={phase === "dealt" ? "button" : undefined}
+          tabIndex={phase === "dealt" ? 0 : -1}
+          aria-label={phase === "dealt" ? `View ${c.name} full size` : undefined}
+          onClick={() => {
+            if (phase === "dealt" && !busy.current) onCardClick?.(i);
+          }}
+          onKeyDown={(e) => {
+            if (phase === "dealt" && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              onCardClick?.(i);
+            }
+          }}
+          className={`group absolute top-[var(--pack-y,40%)] left-1/2 z-10 w-[var(--card,min(11.5rem,40vw))] [transform:translate(-50%,-50%)_scale(0.82)] [perspective:60rem] outline-none ${phase === "sealed" ? "invisible" : ""} ${phase === "dealt" ? "cursor-pointer" : ""}`}
           onPointerMove={(e) => {
             const b = e.currentTarget.getBoundingClientRect();
             e.currentTarget.style.setProperty("--cx", `${(((e.clientX - b.left) / b.width) * 100).toFixed(1)}%`);
