@@ -27,7 +27,7 @@ export default function SqueezeHero({ slides }: { slides: CarouselSlide[] }) {
     <SqueezeCarousel
       slides={items}
       label="Featured photography"
-      height="clamp(96px, 30cqi, 440px)"
+      height="clamp(190px, 46cqi, 680px)"
       gap={12}
       slatGap={8}
       slatWidth={8}

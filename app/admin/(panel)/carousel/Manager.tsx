@@ -59,7 +59,7 @@ export default function Manager() {
       <form onSubmit={save} className="bg-white rounded-2xl p-6 shadow-soft space-y-3 h-fit">
         <h2 className="font-serif text-2xl">{form.id ? 'Edit slide' : 'New slide'}</h2>
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Image URL or upload below" value={form.image_path} onChange={e => setForm({ ...form, image_path: e.target.value })} />
-        <label className="block text-xs text-charcoal/60">Upload slide photo (crop &amp; adjust before uploading)</label>
+        <label className="block text-xs text-charcoal/60">Upload slide photo — fixed 4:5 portrait, crop &amp; position before uploading</label>
         <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setQueue([f]); e.currentTarget.value = ''; }} className="text-sm" />
         {uploading && <p className="text-xs">Uploading…</p>}
         {form.image_path && <img src={form.image_path} alt="" className="rounded-xl h-36 w-full object-cover" />}
@@ -97,8 +97,9 @@ export default function Manager() {
       {queue && (
         <PhotoAdjustModal
           queue={queue}
-          defaultAspect={16 / 9}
-          heading="Adjust carousel slide"
+          defaultAspect={4 / 5}
+          lockAspect
+          heading="Adjust carousel slide (4:5)"
           onUpload={uploadAdjusted}
           onClose={closeQueue}
         />

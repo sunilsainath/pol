@@ -60,19 +60,18 @@ const clamp = (value: number, low: number, high: number) =>
  * The row is four columns and a tail of slats, and it is a strip that slides
  * rather than a ring that turns.
  *
- * Four columns share out whatever is left once the open card, the slats and the
- * gaps are paid for. The open card starts from a 16:9 block and then gives a
- * little back — hence the negative first share. Column −1 and anything past
- * column 3 is a slat, so a card leaving the front simply narrows to a slat and
- * carries on out of the left edge.
+ * Portrait edition: the open card is a 4:5 photo block and the remaining room
+ * is shared out to the three portrait preview columns (0 / 43 / 32 / 25 %).
+ * Column −1 and anything past column 3 is a slat, so a card leaving the front
+ * simply narrows to a slat and carries on out of the left edge.
  */
-const SHARES = [-0.06, 0.61, 0.3, 0.15];
+const SHARES = [0, 0.43, 0.32, 0.25];
 
 /** The hovered column takes more room. */
-const STRETCHED = [0, 0.71, 0.4, 0.25];
+const STRETCHED = [0, 0.52, 0.27, 0.21];
 
 /** Its neighbours give a little up to pay for it. */
-const SQUEEZED = [-0.12, 0.59, 0.28, 0.13];
+const SQUEEZED = [-0.06, 0.49, 0.34, 0.23];
 
 /** One card in the strip. `key` keeps React on the same node as the strip grows. */
 type Card = { key: number; slide: number };
@@ -359,9 +358,9 @@ export function SqueezeCarousel({
         "--sq-ease": "cubic-bezier(0.16, 1, 0.3, 1)",
         "--sq-fill": accent,
         "--sq-on-fill": accentForeground,
-        // A 16:9 block sets both the open card and the size every picture is
+        // A 4:5 portrait block sets both the open card and the size every picture is
         // drawn at, so a picture keeps one scale however narrow its card gets.
-        "--sq-hero": "calc(var(--sq-h) * 16 / 9)",
+        "--sq-hero": "calc(var(--sq-h) * 4 / 5)",
         "--sq-room": `calc(100cqi - var(--sq-hero) - ${
             slats
         } * var(--sq-slat-gap) - 3 * var(--sq-gap) - ${slats} * ${slat})`,
@@ -508,7 +507,7 @@ export function SqueezeCarousel({
 /* -------------------------------------------------------------------------- */
 
 /**
- * Drawn at a fixed 16:9 block and centred, never at the width of its card.
+ * Drawn at a fixed 4:5 portrait block and centred, never at the width of its card.
  * Left to itself `object-fit: cover` reads whichever edge binds — height while
  * the card is a slat, width once it opens — so the picture would rescale
  * mid-slide and be resampled every frame. One block means one scale: the card

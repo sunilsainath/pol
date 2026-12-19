@@ -18,6 +18,8 @@ type Props = {
   defaultAspect?: number;
   /** Heading shown at the top of the dialog. */
   heading?: string;
+  /** When true, the crop shape is fixed to the defaultAspect ratio (no other shapes offered). */
+  lockAspect?: boolean;
   /** Called for each confirmed crop. Throw an Error to show a message and keep the photo open. */
   onUpload: (adjusted: File, original: File, index: number) => Promise<void>;
   /** Called when all photos are done or the dialog is cancelled. */
@@ -26,7 +28,7 @@ type Props = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export default function PhotoAdjustModal({ queue, defaultAspect, heading = 'Adjust photo before upload', onUpload, onClose }: Props) {
+export default function PhotoAdjustModal({ queue, defaultAspect, heading = 'Adjust photo before upload', lockAspect = false, onUpload, onClose }: Props) {
   const [index, setIndex] = useState(0);
   const current = queue[index];
 
@@ -241,15 +243,22 @@ export default function PhotoAdjustModal({ queue, defaultAspect, heading = 'Adju
           <div className="space-y-4">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-mocha mb-2">Crop shape</p>
-              <div className="grid grid-cols-2 gap-2">
-                {CROP_ASPECTS.map(a => (
-                  <button key={a.label} type="button" disabled={busy}
-                    onClick={() => changeAspect(a)}
-                    className={`rounded-xl border px-2 py-2.5 text-xs transition ${a.ratio === aspect.ratio ? 'bg-charcoal text-ivory border-charcoal' : 'border-beige hover:border-mocha'}`}>
-                    {a.label}
-                  </button>
-                ))}
-              </div>
+              {lockAspect ? (
+                <div className="rounded-xl bg-charcoal text-ivory px-3 py-2.5 text-xs flex items-center justify-between">
+                  <span>{aspect.label}</span>
+                  <span className="text-ivory/60 text-[10px] uppercase tracking-wider">Fixed</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  {CROP_ASPECTS.map(a => (
+                    <button key={a.label} type="button" disabled={busy}
+                      onClick={() => changeAspect(a)}
+                      className={`rounded-xl border px-2 py-2.5 text-xs transition ${a.ratio === aspect.ratio ? 'bg-charcoal text-ivory border-charcoal' : 'border-beige hover:border-mocha'}`}>
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
