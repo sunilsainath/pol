@@ -102,8 +102,8 @@ export default function FeaturedCollections({
 
   return (
     <>
-      {/* Category cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 sm:mt-8">
+      {/* Category cards — every cover is a uniform 4:5 portrait */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 sm:mt-8">
         {collections.map((c, idx) => {
           const count = (byCollection[c.id] || []).length;
           return (
@@ -112,20 +112,20 @@ export default function FeaturedCollections({
               type="button"
               onClick={() => { setFullIndex(null); setOpenId(c.id); }}
               aria-label={`Open ${c.title} photo pack`}
-              className={`group relative block text-left overflow-hidden rounded-2xl sm:rounded-3xl shadow-soft img-zoom h-[230px] sm:h-[320px] lg:h-[340px] focus:outline-none focus-visible:ring-2 focus-visible:ring-mocha ${idx === 0 ? 'col-span-2' : ''}`}
+              className="group relative block w-full aspect-[4/5] text-left overflow-hidden rounded-2xl sm:rounded-3xl shadow-soft img-zoom focus:outline-none focus-visible:ring-2 focus-visible:ring-mocha"
             >
               {c.cover_image ? (
                 <Image src={c.cover_image} alt={c.title} fill className="object-cover object-center"
-                  sizes={idx === 0 ? '(max-width:1024px) 100vw, 50vw' : '(max-width:1024px) 50vw, 25vw'} loading="lazy" />
+                  sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" loading="lazy" />
               ) : (
                 <span className="absolute inset-0 bg-gradient-to-br from-charcoal to-mocha" />
               )}
-              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
               <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-white">
                 <p className="text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-blush">
                   Collection {String(idx + 1).padStart(2, '0')} · {Math.min(5, count)} photo pack
                 </p>
-                <h3 className={`font-serif leading-tight mt-1 ${idx === 0 ? 'text-2xl sm:text-4xl' : 'text-lg sm:text-2xl'}`}>{c.title}</h3>
+                <h3 className="font-serif leading-tight mt-1 text-lg sm:text-2xl">{c.title}</h3>
                 <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-white/85 mt-2 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">Open photo pack →</span>
               </div>
             </button>

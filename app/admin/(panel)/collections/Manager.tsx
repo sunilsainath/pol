@@ -354,7 +354,8 @@ export default function Manager() {
         <PhotoAdjustModal
           queue={coverQueue}
           defaultAspect={4 / 5}
-          heading="Adjust category cover"
+          lockAspect
+          heading="Adjust category cover (4:5)"
           onUpload={uploadCoverAdjusted}
           onClose={closeCoverQueue}
         />
