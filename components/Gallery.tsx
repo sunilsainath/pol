@@ -24,14 +24,22 @@ export default function Gallery({ images, services, testimonials = [] }: { image
   const shown = filtered;
   const active = light !== null ? shown[light] : null;
 
-  // Pick the client note that belongs to this photo: first a testimonial for the
-  // same photography category, then fall back to cycling through all published notes.
+  // Client note beside the photo:
+  // 1) the client name + testimonial attached to this photo at upload time,
+  // 2) otherwise a testimonial for the same photography category,
+  // 3) otherwise cycle through all published testimonials.
   const note = useMemo(() => {
     if (!active) return null;
+    const ownName = (active.client_name || '').trim();
+    const ownFeedback = (active.client_testimonial || '').trim();
+    if (ownName || ownFeedback) {
+      return { id: 'photo-' + active.id, client_name: ownName || 'Client', feedback: ownFeedback, rating: null as number | null };
+    }
     if (!testimonials.length) return null;
     const matches = active.service_id ? testimonials.filter(t => t.service_id === active.service_id) : [];
     const pool = matches.length ? matches : testimonials;
-    return pool[(light ?? 0) % pool.length];
+    const t = pool[(light ?? 0) % pool.length];
+    return { id: t.id, client_name: t.client_name, feedback: t.feedback, rating: (t.rating ?? null) as number | null };
   }, [active, testimonials, light]);
 
   // Reset card refs whenever the visible list changes.
@@ -237,7 +245,9 @@ export default function Gallery({ images, services, testimonials = [] }: { image
                       {Array.from({ length: note.rating }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}
                     </div>
                   ) : null}
-                  <p className="font-serif italic text-lg sm:text-xl leading-relaxed mt-3">“{note.feedback}”</p>
+                  {note.feedback ? (
+                    <p className="font-serif italic text-lg sm:text-xl leading-relaxed mt-3">“{note.feedback}”</p>
+                  ) : null}
                   <div className="editorial-line my-4" />
                   <p className="font-medium text-sm">{note.client_name}</p>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-mocha mt-1">

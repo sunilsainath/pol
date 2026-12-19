@@ -12,6 +12,8 @@ export interface GalleryImage {
   id: string; title: string | null; description: string | null; image_path: string;
   thumbnail_path: string | null; section: Section; service_id: string | null;
   is_featured: boolean; display_order: number; is_published: boolean; created_at: string;
+  client_name?: string | null;
+  client_testimonial?: string | null;
   service?: Service | null;
 }
 export interface Testimonial {
