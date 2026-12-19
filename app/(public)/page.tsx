@@ -19,18 +19,18 @@ export default async function Home() {
       {/* Category containers */}
       <section className="max-w-7xl mx-auto px-4 sm:px-5 mt-10 sm:mt-16 grid md:grid-cols-2 gap-4 sm:gap-6">
         {([
-          { title: 'EVENTS', desc: 'Weddings, celebrations, rituals and corporate stories — cinematic and timeless.', href: '/events', img: settings.events_cover },
-          { title: 'KIDS', desc: 'Newborns, babies, kids and family — tender, playful and full of wonder.', href: '/kids', img: settings.kids_cover },
+          { title: 'EVENTS', cta: 'Explore Events', href: '/events', img: settings.events_cover },
+          { title: 'KIDS', cta: 'Explore Kids', href: '/kids', img: settings.kids_cover },
         ] as const).map(c => (
-          <Link key={c.title} href={c.href} className="group relative rounded-3xl overflow-hidden h-[340px] sm:h-[420px] img-zoom shadow-soft">
-            <Image src={c.img} alt={c.title} fill className="object-cover" sizes="(max-width:768px) 100vw, 50vw" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <div className="absolute bottom-0 p-5 sm:p-8 text-white">
-              <p className="tracking-[0.3em] sm:tracking-[0.35em] text-[10px] sm:text-xs text-blush">{c.title === 'EVENTS' ? 'Weddings · Celebrations' : 'Kids · Family'}</p>
-              <h2 className="font-serif text-3xl sm:text-4xl mt-1">{c.title}</h2>
-              <p className="text-white/80 text-xs sm:text-sm mt-2 max-w-sm">{c.desc}</p>
-              <span className="inline-block mt-4 border border-white/70 rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm group-hover:bg-ivory group-hover:text-charcoal transition">Explore {c.title === 'EVENTS' ? 'Events' : 'Kids'} →</span>
+          <Link key={c.title} href={c.href} aria-label={c.cta}
+            className="group relative flex flex-col items-center justify-between rounded-3xl overflow-hidden h-[340px] sm:h-[420px] shadow-soft bg-ivory px-4 pt-5 pb-5 sm:px-6 sm:pt-7 sm:pb-7">
+            {/* identical square frame for both logos */}
+            <div className="relative w-[200px] h-[200px] sm:w-[260px] sm:h-[260px] shrink-0 transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+              <Image src={c.img} alt={c.title} fill className="object-contain" sizes="(max-width:640px) 200px, 260px" />
             </div>
+            <span className="inline-flex items-center justify-center rounded-full bg-charcoal/90 text-ivory px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-sm tracking-[0.15em] uppercase shadow-soft border border-white/20 transition group-hover:bg-mocha shrink-0">
+              {c.cta}
+            </span>
           </Link>
         ))}
       </section>
