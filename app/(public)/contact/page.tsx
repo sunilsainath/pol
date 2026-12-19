@@ -8,8 +8,9 @@ export const metadata = {
   alternates: { canonical: '/contact' },
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams?: { sent?: string } }) {
   const s = await getSettings();
+  const sent = searchParams?.sent === '1';
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-5 py-8 sm:py-14 grid md:grid-cols-2 gap-6 sm:gap-10">
       <div>
@@ -24,7 +25,7 @@ export default async function ContactPage() {
           <p><b>Instagram:</b> <a className="underline" href={s.instagram}>Follow us</a></p>
         </div>
       </div>
-      <ContactForm />
+      <ContactForm sent={sent} />
     </div>
   );
 }
