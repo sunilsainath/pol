@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import PhotoAdjustModal from '@/components/admin/PhotoAdjustModal';
 
 interface Slide { id?: string; title: string; subtitle: string; image_path: string; cta_label: string; cta_url: string; display_order: number; is_active: boolean }
 
@@ -7,6 +8,7 @@ export default function Manager() {
   const [items, setItems] = useState<Slide[]>([]);
   const [form, setForm] = useState<Slide>({ title: '', subtitle: '', image_path: '', cta_label: 'Book a Session', cta_url: '/book', display_order: 0, is_active: true });
   const [uploading, setUploading] = useState(false);
+  const [queue, setQueue] = useState<File[] | null>(null);
   const [msg, setMsg] = useState('');
 
   const load = async () => {
@@ -15,12 +17,21 @@ export default function Manager() {
   };
   useEffect(() => { load(); }, []);
 
-  const upload = async (f: File) => {
+  const uploadAdjusted = async (f: File) => {
     setUploading(true);
-    const fd = new FormData(); fd.append('file', f); fd.append('bucket', 'carousel');
-    const r = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-    const j = await r.json(); setUploading(false);
-    if (j.url) setForm(s => ({ ...s, image_path: j.url })); else setMsg(j.error || 'Upload failed');
+    try {
+      const fd = new FormData(); fd.append('file', f); fd.append('bucket', 'carousel');
+      const r = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const j = await r.json();
+      if (!j.url) throw new Error(j.error || 'Upload failed');
+      setForm(s => ({ ...s, image_path: j.url }));
+    } finally { setUploading(false); }
+  };
+
+  const closeQueue = (uploaded: number, errors: string[]) => {
+    setQueue(null);
+    if (errors.length) setMsg(errors.join(' · '));
+    else if (uploaded) setMsg('');
   };
 
   const save = async (e: React.FormEvent) => {
@@ -48,7 +59,8 @@ export default function Manager() {
       <form onSubmit={save} className="bg-white rounded-2xl p-6 shadow-soft space-y-3 h-fit">
         <h2 className="font-serif text-2xl">{form.id ? 'Edit slide' : 'New slide'}</h2>
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Image URL or upload below" value={form.image_path} onChange={e => setForm({ ...form, image_path: e.target.value })} />
-        <input type="file" accept="image/*" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} className="text-sm" />
+        <label className="block text-xs text-charcoal/60">Upload slide photo (crop &amp; adjust before uploading)</label>
+        <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setQueue([f]); e.currentTarget.value = ''; }} className="text-sm" />
         {uploading && <p className="text-xs">Uploading…</p>}
         {form.image_path && <img src={form.image_path} alt="" className="rounded-xl h-36 w-full object-cover" />}
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
@@ -81,6 +93,16 @@ export default function Manager() {
         ))}
         {!items.length && <p className="text-sm text-charcoal/60 bg-white rounded-2xl p-6">No slides yet (or demo mode — connect Supabase). Homepage shows curated defaults meanwhile.</p>}
       </div>
+
+      {queue && (
+        <PhotoAdjustModal
+          queue={queue}
+          defaultAspect={16 / 9}
+          heading="Adjust carousel slide"
+          onUpload={uploadAdjusted}
+          onClose={closeQueue}
+        />
+      )}
     </div>
   );
 }

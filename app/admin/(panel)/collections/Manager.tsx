@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Upload, Trash2, Pencil, Image as ImageIcon, Star, X } from 'lucide-react';
+import PhotoAdjustModal from '@/components/admin/PhotoAdjustModal';
 
 type Collection = {
   id?: string; title: string; slug: string; description: string;
@@ -19,11 +20,13 @@ export default function Manager() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const [coverBusy, setCoverBusy] = useState(false);
-  const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
+  const [coverQueue, setCoverQueue] = useState<File[] | null>(null);
+  const [photoQueue, setPhotoQueue] = useState<File[] | null>(null);
   const [photoMsg, setPhotoMsg] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const photosPanel = useRef<HTMLDivElement>(null);
+  const photoSession = useRef<{ collectionId: string; baseOrder: number; hadCover: boolean; firstUrl: string; skipped: number } | null>(null);
 
   const loadCollections = async () => {
     const r = await fetch('/api/admin/collections');
@@ -47,15 +50,25 @@ export default function Manager() {
     return j.url as string;
   };
 
-  /* ---------------- cover upload ---------------- */
-  const onCoverPick = async (file?: File | null) => {
+  /* ---------------- cover upload (with crop / position adjust) ---------------- */
+  const onCoverPick = (file?: File | null) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setMsg('Please choose an image file (JPG, PNG, WebP or AVIF).'); return; }
-    setCoverBusy(true); setMsg('');
+    setMsg('');
+    setCoverQueue([file]);
+  };
+
+  const uploadCoverAdjusted = async (f: File) => {
+    setCoverBusy(true);
     try {
-      const url = await uploadFile(file);
-      setForm(f => ({ ...f, cover_image: url }));
-    } catch (e: any) { setMsg(e.message); } finally { setCoverBusy(false); }
+      const url = await uploadFile(f);
+      setForm(prev => ({ ...prev, cover_image: url }));
+    } finally { setCoverBusy(false); }
+  };
+
+  const closeCoverQueue = (uploaded: number, errors: string[]) => {
+    setCoverQueue(null); setCoverBusy(false);
+    if (errors.length) setMsg(errors.join(' · '));
   };
 
   /* ---------------- save collection ---------------- */
@@ -107,7 +120,8 @@ export default function Manager() {
 
   const MAX_PACK = 5;
 
-  const uploadPhotos = async (files: File[]) => {
+  // Start the adjust (crop / pan / zoom) dialog for the chosen pack photos.
+  const uploadPhotos = (files: File[]) => {
     if (!selectedId) return;
     const existingCount = images.filter(i => i.collection_id === selectedId).length;
     const remaining = MAX_PACK - existingCount;
@@ -116,37 +130,46 @@ export default function Manager() {
     if (!allImages.length) { setPhotoMsg('Please choose image files only.'); return; }
     const list = allImages.slice(0, remaining);
     const skipped = allImages.length - list.length;
-    setPhotoMsg('');
-    setUploading({ done: 0, total: list.length });
-    let nextOrder = Math.max(0, ...images.filter(i => i.collection_id === selectedId).map(i => i.display_order), 0) + 1;
-    const errors: string[] = [];
-    let firstUploadedUrl = '';
-    for (let i = 0; i < list.length; i++) {
-      const f = list[i];
-      try {
-        const url = await uploadFile(f);
-        if (!firstUploadedUrl) firstUploadedUrl = url;
-        const title = f.name.replace(/\.[^.]+$/, '');
-        const r = await fetch('/api/admin/collection-images', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ collection_id: selectedId, image_path: url, title, display_order: nextOrder++ }),
-        });
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Could not save photo');
-      } catch (e: any) { errors.push(`${f.name}: ${e.message}`); }
-      setUploading({ done: i + 1, total: list.length });
-    }
-    await loadImages();
-    // If the collection had no cover yet, use the first uploaded photo.
+    const baseOrder = Math.max(0, ...images.filter(i => i.collection_id === selectedId).map(i => i.display_order), 0) + 1;
     const sel = collections.find(c => c.id === selectedId);
-    if (sel && !sel.cover_image && firstUploadedUrl) {
-      await fetch('/api/admin/collections', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: selectedId, cover_image: firstUploadedUrl }) });
-      await loadCollections();
-    }
-    setUploading(null);
+    photoSession.current = { collectionId: selectedId, baseOrder, hadCover: Boolean(sel?.cover_image), firstUrl: '', skipped };
+    setPhotoMsg('');
+    setPhotoQueue(list);
+  };
+
+  // Called by PhotoAdjustModal for each adjusted photo.
+  const uploadPhotoAdjusted = async (f: File, original: File, index: number) => {
+    const s = photoSession.current;
+    if (!s) throw new Error('Upload session expired. Please try again.');
+    const url = await uploadFile(f);
+    if (!s.firstUrl) s.firstUrl = url;
+    const r = await fetch('/api/admin/collection-images', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collection_id: s.collectionId, image_path: url, title: original.name.replace(/\.[^.]+$/, ''), display_order: s.baseOrder + index }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not save photo');
+  };
+
+  const closePhotoQueue = async (uploaded: number, errors: string[]) => {
+    const s = photoSession.current;
+    photoSession.current = null;
+    setPhotoQueue(null);
     if (photoInput.current) photoInput.current.value = '';
-    const base = errors.length ? `Uploaded with errors: ${errors.join(' · ')}` : `${list.length} photo${list.length === 1 ? '' : 's'} uploaded to the pack.`;
-    setPhotoMsg(skipped > 0 ? `${base} ${skipped} extra image${skipped === 1 ? ' was' : 's were'} skipped because a pack holds only 5 photos.` : base);
+    if (s) {
+      if (uploaded > 0) {
+        await loadImages();
+        // If the collection had no cover yet, use the first uploaded photo.
+        if (!s.hadCover && s.firstUrl) {
+          await fetch('/api/admin/collections', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.collectionId, cover_image: s.firstUrl }) });
+          await loadCollections();
+        }
+      }
+      const base = errors.length ? `Uploaded with errors: ${errors.join(' · ')}` : `${uploaded} photo${uploaded === 1 ? '' : 's'} uploaded to the pack.`;
+      setPhotoMsg(s.skipped > 0 ? `${base} ${s.skipped} extra image${s.skipped === 1 ? ' was' : 's were'} skipped because a pack holds only 5 photos.` : base);
+    } else if (errors.length) {
+      setPhotoMsg(`Uploaded with errors: ${errors.join(' · ')}`);
+    }
   };
 
   const patchImage = async (img: CImage, patch: Partial<CImage>) => {
@@ -201,9 +224,9 @@ export default function Manager() {
               <div className="text-xs space-y-2">
                 <label className={`inline-flex items-center gap-2 border rounded-full px-4 py-2 cursor-pointer hover:bg-ivory ${coverBusy ? 'opacity-60' : ''}`}>
                   <Upload size={14} /> {coverBusy ? 'Uploading…' : form.cover_image ? 'Replace cover' : 'Upload cover'}
-                  <input type="file" accept="image/*" className="hidden" disabled={coverBusy} onChange={e => onCoverPick(e.target.files?.[0])} />
+                  <input type="file" accept="image/*" className="hidden" disabled={coverBusy} onChange={e => { const f = e.target.files?.[0]; if (f) onCoverPick(f); e.currentTarget.value = ''; }} />
                 </label>
-                <p className="text-charcoal/50">JPG / PNG / WebP / AVIF, up to 8 MB.</p>
+                <p className="text-charcoal/50">Choose a photo, then crop &amp; position it before upload.</p>
                 {form.cover_image && <button type="button" onClick={() => setForm({ ...form, cover_image: '' })} className="text-red-600 underline">Remove cover</button>}
               </div>
             </div>
@@ -272,7 +295,7 @@ export default function Manager() {
           <div
             onDragOver={e => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
-            onDrop={e => { e.preventDefault(); setDragOver(false); if (uploading || selectedImages.length >= MAX_PACK) return; uploadPhotos(Array.from(e.dataTransfer.files || [])); }}
+            onDrop={e => { e.preventDefault(); setDragOver(false); if (photoQueue || selectedImages.length >= MAX_PACK) return; uploadPhotos(Array.from(e.dataTransfer.files || [])); }}
             className={`mt-4 rounded-2xl border-2 border-dashed p-5 text-center transition ${dragOver ? 'border-mocha bg-beige/30' : 'border-beige bg-ivory/30'}`}
           >
             <Upload size={22} className="mx-auto text-mocha" />
@@ -283,15 +306,14 @@ export default function Manager() {
                 <p className="text-sm mt-2">Drag &amp; drop photos here, or</p>
                 <label className="inline-flex items-center gap-2 mt-2 bg-charcoal text-ivory rounded-full px-5 py-2.5 text-sm cursor-pointer hover:bg-mocha transition">
                   <Upload size={14} /> Choose photos from device
-                  <input ref={photoInput} type="file" accept="image/*" multiple className="hidden" disabled={!!uploading}
-                    onChange={e => { const files = Array.from(e.target.files || []); if (files.length) uploadPhotos(files); }} />
+                  <input ref={photoInput} type="file" accept="image/*" multiple className="hidden"
+                    onChange={e => { const files = Array.from(e.target.files || []); if (files.length) uploadPhotos(files); e.currentTarget.value = ''; }} />
                 </label>
                 <p className="text-[11px] text-charcoal/50 mt-2">
-                  {MAX_PACK - selectedImages.length} spot{MAX_PACK - selectedImages.length === 1 ? '' : 's'} left in this pack · JPG / PNG / WebP / AVIF · up to 8 MB each
+                  {MAX_PACK - selectedImages.length} spot{MAX_PACK - selectedImages.length === 1 ? '' : 's'} left in this pack · you can crop, zoom &amp; reposition each photo before it is uploaded
                 </p>
               </>
             )}
-            {uploading && <p className="text-sm text-mocha mt-2">Uploading {uploading.done} of {uploading.total}…</p>}
             {photoMsg && <p className={`text-sm mt-2 ${photoMsg.startsWith('Uploaded with errors') || photoMsg.startsWith('This pack') ? 'text-red-600' : 'text-green-700'}`}>{photoMsg}</p>}
           </div>
 
@@ -326,6 +348,26 @@ export default function Manager() {
           </div>
           {!selectedImages.length && <p className="text-sm text-charcoal/55 mt-5">No photos in this category yet. Upload the first ones above.</p>}
         </div>
+      )}
+
+      {coverQueue && (
+        <PhotoAdjustModal
+          queue={coverQueue}
+          defaultAspect={4 / 5}
+          heading="Adjust category cover"
+          onUpload={uploadCoverAdjusted}
+          onClose={closeCoverQueue}
+        />
+      )}
+
+      {photoQueue && (
+        <PhotoAdjustModal
+          queue={photoQueue}
+          defaultAspect={4 / 5}
+          heading="Adjust pack photo"
+          onUpload={uploadPhotoAdjusted}
+          onClose={closePhotoQueue}
+        />
       )}
     </div>
   );

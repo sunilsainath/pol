@@ -1,9 +1,24 @@
 'use client';
 import { useEffect, useState } from 'react';
+import PhotoAdjustModal from '@/components/admin/PhotoAdjustModal';
 export default function Manager() {
   const [items, setItems] = useState<any[]>([]);
   const [form, setForm] = useState<any>({ name: '', slug: '', description: '', parent_section: 'events', display_order: 0, is_active: true, cover_image: '' });
   const [msg, setMsg] = useState('');
+  const [queue, setQueue] = useState<File[] | null>(null);
+
+  const uploadAdjusted = async (f: File) => {
+    const fd = new FormData(); fd.append('file', f); fd.append('bucket', 'gallery');
+    const r = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error(j.error || 'Upload failed');
+    setForm((prev: any) => ({ ...prev, cover_image: j.url }));
+  };
+
+  const closeQueue = (uploaded: number, errors: string[]) => {
+    setQueue(null);
+    if (errors.length) setMsg(errors.join(' · '));
+  };
   const load = async () => { const r = await fetch('/api/admin/services'); const j = await r.json(); if (j.data) setItems(j.data); };
   useEffect(() => { load(); }, []);
   const save = async (e: React.FormEvent) => {
@@ -23,6 +38,9 @@ export default function Manager() {
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="slug (auto)" value={form.slug} onChange={e => setForm({ ...form, slug: e.target.value })} />
         <textarea className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Cover image URL" value={form.cover_image} onChange={e => setForm({ ...form, cover_image: e.target.value })} />
+        <label className="block text-xs text-charcoal/55">…or upload a cover photo from your device (crop &amp; adjust before upload)</label>
+        <input type="file" accept="image/*" className="block text-xs" onChange={e => { const f = e.target.files?.[0]; if (f) setQueue([f]); e.currentTarget.value = ''; }} />
+        {form.cover_image && <img src={form.cover_image} alt="Cover preview" className="w-full h-28 object-cover rounded-xl" />}
         <div className="grid grid-cols-2 gap-3">
           <select className="border rounded-xl px-3 py-2 text-sm" value={form.parent_section} onChange={e => setForm({ ...form, parent_section: e.target.value })}>
             <option value="events">Events</option><option value="kids">Kids</option><option value="general">General</option>
@@ -43,6 +61,16 @@ export default function Manager() {
         ))}
         {!items.length && <p className="text-sm text-charcoal/60">No categories (demo mode). Connect Supabase to manage.</p>}
       </div>
+
+      {queue && (
+        <PhotoAdjustModal
+          queue={queue}
+          defaultAspect={16 / 9}
+          heading="Adjust category cover"
+          onUpload={uploadAdjusted}
+          onClose={closeQueue}
+        />
+      )}
     </div>
   );
 }

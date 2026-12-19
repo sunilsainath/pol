@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import PhotoAdjustModal from '@/components/admin/PhotoAdjustModal';
 
 export default function Manager() {
   const [items, setItems] = useState<any[]>([]);
@@ -7,7 +8,8 @@ export default function Manager() {
   const [search, setSearch] = useState('');
   const [section, setSection] = useState('all');
   const [form, setForm] = useState({ title: '', section: 'events', service_id: '', is_featured: false, is_published: true, display_order: 0 });
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [queue, setQueue] = useState<File[] | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,17 +27,29 @@ export default function Manager() {
   };
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setMsg('');
-    try {
-      if (!files?.length) { setMsg('Choose at least one image.'); setBusy(false); return; }
-      for (const f of Array.from(files)) {
-        const u = await uploadOne(f);
-        if (!u.url) throw new Error(u.error || 'Upload failed');
-        await fetch('/api/admin/gallery', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: form.title || f.name, image_path: u.url, section: form.section, service_id: form.service_id || null, is_featured: form.is_featured, is_published: form.is_published, display_order: form.display_order }) });
-      }
-      setFiles(null); load(); setMsg('Uploaded successfully.');
-    } catch (e: any) { setMsg(e.message); } finally { setBusy(false); }
+    e.preventDefault(); setMsg('');
+    if (!files.length) { setMsg('Choose at least one image.'); return; }
+    setBusy(true);
+    setQueue([...files]);
+  };
+
+  const uploadAdjusted = async (f: File, original: File) => {
+    const u = await uploadOne(f);
+    if (!u.url) throw new Error(u.error || 'Upload failed');
+    const r = await fetch('/api/admin/gallery', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: form.title || original.name.replace(/\.[^.]+$/, ''),
+        image_path: u.url, section: form.section, service_id: form.service_id || null,
+        is_featured: form.is_featured, is_published: form.is_published, display_order: form.display_order,
+      }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not save photo');
+  };
+
+  const closeQueue = (uploaded: number, errors: string[]) => {
+    setQueue(null); setBusy(false); setFiles([]);
+    if (uploaded > 0) { load(); setForm(f => ({ ...f, title: '' })); }
+    setMsg(errors.length ? `Uploaded ${uploaded} photo(s). Errors: ${errors.join(' · ')}` : uploaded > 0 ? `${uploaded} photo(s) uploaded and published.` : '');
   };
 
   const togglePub = async (it: any, field: string) => {
@@ -51,8 +65,9 @@ export default function Manager() {
   return (
     <div className="space-y-5">
       <form onSubmit={submit} className="bg-white rounded-2xl p-6 shadow-soft grid md:grid-cols-4 gap-3 items-end">
-        <div className="md:col-span-2"><label className="text-xs">Images (multi-select, drag & drop via file picker)</label>
-          <input type="file" multiple accept="image/*" onChange={e => setFiles(e.target.files)} className="block mt-1 text-sm" /></div>
+        <div className="md:col-span-2"><label className="text-xs">Images — choose photos, then crop &amp; position each one before upload</label>
+          <input type="file" multiple accept="image/*" onChange={e => setFiles(Array.from(e.target.files || []))} className="block mt-1 text-sm" />
+          {files.length > 0 && <p className="text-[11px] text-charcoal/50 mt-1">{files.length} photo(s) ready — click “Adjust & Upload” to crop and align each photo.</p>}</div>
         <div><label className="text-xs">Title</label><input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Shoot title" /></div>
         <div><label className="text-xs">Section</label>
           <select value={form.section} onChange={e => setForm({ ...form, section: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm">
@@ -62,7 +77,7 @@ export default function Manager() {
             <option value="">—</option>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
         <div><label className="text-xs">Order</label><input type="number" value={form.display_order} onChange={e => setForm({ ...form, display_order: Number(e.target.value) })} className="w-full border rounded-xl px-3 py-2 text-sm" /></div>
         <label className="text-sm flex gap-2 items-center"><input type="checkbox" checked={form.is_featured} onChange={e => setForm({ ...form, is_featured: e.target.checked })} /> Featured (homepage)</label>
-        <button disabled={busy} className="bg-charcoal text-ivory rounded-full py-2.5 text-sm md:col-span-1">{busy ? 'Uploading…' : 'Upload & Publish'}</button>
+        <button disabled={busy} className="bg-charcoal text-ivory rounded-full py-2.5 text-sm md:col-span-1">{busy ? 'Uploading…' : 'Adjust & Upload'}</button>
         {msg && <p className="text-sm md:col-span-4">{msg}</p>}
       </form>
 
@@ -88,6 +103,16 @@ export default function Manager() {
         ))}
       </div>
       {!filtered.length && <p className="text-sm text-charcoal/60">No photos found (demo mode shows notice — connect Supabase for live management).</p>}
+
+      {queue && (
+        <PhotoAdjustModal
+          queue={queue}
+          defaultAspect={4 / 5}
+          heading="Adjust gallery photo"
+          onUpload={uploadAdjusted}
+          onClose={closeQueue}
+        />
+      )}
     </div>
   );
 }
