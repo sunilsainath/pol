@@ -1,9 +1,16 @@
 import Gallery from '@/components/Gallery';
 import GalleryHero from '@/components/GalleryHero';
 import { getGallery, getServices, getTestimonials } from '@/lib/data';
+import { SEO_KEYWORDS } from '@/lib/seo';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Kids Gallery', description: 'Kids portraits, baby, newborn, maternity and family photography.' };
+export const metadata: Metadata = {
+  title: 'Best Kids Photography in Hyderabad — Kids, Newborn & Maternity',
+  description: 'Best kids photography in Hyderabad by Presence of Love — playful yet elegant kids portraits, baby photoshoots, newborn, maternity and family photography. Decent photographers you can trust.',
+  keywords: [...SEO_KEYWORDS, 'best kids photography Hyderabad', 'kids photoshoot Hyderabad', 'newborn photographer Hyderabad', 'maternity photographer Hyderabad'],
+  alternates: { canonical: '/kids' },
+  openGraph: { title: 'Best Kids Photography in Hyderabad | Presence of Love', description: 'Kids portraits, baby, newborn, maternity and family photography in Hyderabad.' },
+};
 
 const fmt = (d?: string) => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
 

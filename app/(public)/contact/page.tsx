@@ -1,7 +1,12 @@
 import { getSettings } from '@/lib/data';
 import ContactForm from './ContactForm';
 
-export const metadata = { title: 'Contact' };
+export const metadata = {
+  title: 'Contact — Best Photographers in Hyderabad',
+  description: 'Contact Presence of Love, Hyderabad — best photographers for weddings, best kids photography and decent photographers for every celebration. Call or WhatsApp 90639 15239.',
+  keywords: ['best photographers in Hyderabad', 'best kids photography', 'decent photographers', 'contact Presence of Love', 'photographer Hyderabad phone number'],
+  alternates: { canonical: '/contact' },
+};
 
 export default async function ContactPage() {
   const s = await getSettings();

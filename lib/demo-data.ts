@@ -62,9 +62,9 @@ export const demoTestimonials: Testimonial[] = [
 export const defaultSettings: Record<string, string> = {
   brand_name: 'Presence of Love',
   tagline: 'Every Moment Deserves to Be Remembered.',
-  phone: '+91 98765 43210',
-  whatsapp: '919876543210',
-  email: 'hello@presenceoflove.in',
+  phone: '+91 90639 15239',
+  whatsapp: '919063915239',
+  email: 'presenceoflovephotography@gmail.com',
   address: 'Hyderabad, India',
   instagram: 'https://instagram.com',
   facebook: 'https://facebook.com',

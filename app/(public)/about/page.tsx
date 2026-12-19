@@ -4,7 +4,12 @@ import { Camera, Heart, ShieldCheck, Sparkles, Users, BadgeCheck } from 'lucide-
 import { getGallery, getSettings } from '@/lib/data';
 import ExplodedCamera from '@/components/ExplodedCamera';
 
-export const metadata = { title: 'About Us' };
+export const metadata = {
+  title: 'About Us — Best Photographers in Hyderabad',
+  description: 'Meet Presence of Love — decent photographers and storytellers in Hyderabad, among the best photographers for weddings and best kids photography.',
+  keywords: ['best photographers in Hyderabad', 'best kids photography', 'decent photographers', 'Presence of Love Hyderabad', 'photography studio Hyderabad'],
+  alternates: { canonical: '/about' },
+};
 
 const lines = (v?: string) => (v || '').split('\n').map(s => s.trim()).filter(Boolean);
 

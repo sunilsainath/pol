@@ -1,9 +1,16 @@
 import Gallery from '@/components/Gallery';
 import GalleryHero from '@/components/GalleryHero';
 import { getGallery, getServices, getTestimonials } from '@/lib/data';
+import { SEO_KEYWORDS } from '@/lib/seo';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Events Gallery', description: 'Weddings, pre-wedding, birthday, traditional, corporate and family photography.' };
+export const metadata: Metadata = {
+  title: 'Best Wedding & Event Photographers in Hyderabad',
+  description: 'Events gallery by Presence of Love — best photographers in Hyderabad for weddings, pre-wedding, birthdays, traditional events, corporate stories and family portraits.',
+  keywords: [...SEO_KEYWORDS, 'event photographer Hyderabad', 'wedding photographer Hyderabad', 'candid wedding photography Hyderabad'],
+  alternates: { canonical: '/events' },
+  openGraph: { title: 'Best Wedding & Event Photographers in Hyderabad | Presence of Love', description: 'Wedding, pre-wedding, birthday, traditional, corporate and family photography in Hyderabad.' },
+};
 
 const fmt = (d?: string) => d ? new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
 

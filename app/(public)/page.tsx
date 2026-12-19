@@ -1,6 +1,21 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import type { Metadata } from 'next';
 import SqueezeHero from '@/components/SqueezeHero';
+import { SEO_KEYWORDS } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Presence of Love | Best Photographers in Hyderabad' },
+  description: 'Presence of Love — best photographers in Hyderabad for weddings, best kids photography, newborn, maternity, pre-wedding and corporate stories. Decent photographers you can trust to remember every moment.',
+  keywords: SEO_KEYWORDS,
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Presence of Love | Best Photographers in Hyderabad',
+    description: 'Best photographers in Hyderabad for weddings, best kids photography, newborn, maternity and pre-wedding sessions.',
+    url: '/',
+    type: 'website',
+  },
+};
 import Testimonials from '@/components/Testimonials';
 import FeaturedCollections from '@/components/FeaturedCollections';
 import { getAllCollectionImages, getCollections, getSettings, getSlides, getTestimonials } from '@/lib/data';

@@ -1,7 +1,12 @@
 import { getServices, getSettings } from '@/lib/data';
 import BookingForm from './BookingForm';
 
-export const metadata = { title: 'Book a Session' };
+export const metadata = {
+  title: 'Book a Session — Best Photographers in Hyderabad',
+  description: 'Book a photography session with Presence of Love, Hyderabad — weddings, best kids photography, newborn, maternity, pre-wedding and corporate photography.',
+  keywords: ['book photographer Hyderabad', 'best photographers in Hyderabad', 'best kids photography', 'decent photographers', 'photography booking Hyderabad'],
+  alternates: { canonical: '/book' },
+};
 
 export default async function BookPage() {
   const [services, settings] = await Promise.all([getServices(), getSettings()]);
