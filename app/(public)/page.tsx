@@ -34,8 +34,8 @@ export default async function Home() {
       {/* Category containers */}
       <section className="max-w-7xl mx-auto px-4 sm:px-5 mt-10 sm:mt-16 grid md:grid-cols-2 gap-4 sm:gap-6">
         {([
-          { title: 'EVENTS', cta: 'Explore Events', href: '/events', img: settings.events_cover },
           { title: 'KIDS', cta: 'Explore Kids', href: '/kids', img: settings.kids_cover },
+          { title: 'EVENTS', cta: 'Explore Events', href: '/events', img: settings.events_cover },
         ] as const).map(c => (
           <Link key={c.title} href={c.href} aria-label={c.cta}
             className="group relative flex flex-col items-center justify-between rounded-3xl overflow-hidden h-[340px] sm:h-[420px] shadow-soft bg-ivory px-4 pt-5 pb-5 sm:px-6 sm:pt-7 sm:pb-7">
