@@ -122,7 +122,7 @@ export default function Manager() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map(it => (
           <div key={it.id} className="bg-white rounded-2xl overflow-hidden shadow-soft">
-            <img src={it.image_path} alt="" className="h-52 w-full object-cover" loading="lazy" />
+            <img src={it.image_path} alt="" className="w-full aspect-[4/5] object-cover" loading="lazy" />
             <div className="p-4 text-sm">
               <p className="font-medium truncate">{it.title || '(untitled)'} <span className="text-charcoal/50">· {it.section}</span></p>
               {(it.client_name || it.client_testimonial) && (

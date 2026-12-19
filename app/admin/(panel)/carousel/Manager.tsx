@@ -62,7 +62,7 @@ export default function Manager() {
         <label className="block text-xs text-charcoal/60">Upload slide photo — fixed 4:5 portrait, crop &amp; position before uploading</label>
         <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setQueue([f]); e.currentTarget.value = ''; }} className="text-sm" />
         {uploading && <p className="text-xs">Uploading…</p>}
-        {form.image_path && <img src={form.image_path} alt="" className="rounded-xl h-36 w-full object-cover" />}
+        {form.image_path && <img src={form.image_path} alt="" className="rounded-xl w-32 aspect-[4/5] object-cover" />}
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Subtitle" value={form.subtitle} onChange={e => setForm({ ...form, subtitle: e.target.value })} />
         <div className="grid grid-cols-2 gap-3">
@@ -79,7 +79,7 @@ export default function Manager() {
       <div className="lg:col-span-2 space-y-3">
         {items.map((s: any) => (
           <div key={s.id} className="bg-white rounded-2xl p-4 shadow-soft flex flex-col sm:flex-row gap-4 sm:items-center">
-            <img src={s.image_path} alt="" className="w-full sm:w-28 h-36 sm:h-20 object-cover rounded-xl" />
+            <img src={s.image_path} alt="" className="w-28 aspect-[4/5] object-cover rounded-xl shrink-0" />
             <div className="flex-1 text-sm">
               <p className="font-medium">{s.title || '(untitled)'} <span className="text-charcoal/50">· order {s.display_order} · {s.is_active ? 'active' : 'hidden'}</span></p>
               <p className="text-charcoal/60">{s.subtitle}</p>

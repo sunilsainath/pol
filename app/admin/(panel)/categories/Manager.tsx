@@ -40,7 +40,7 @@ export default function Manager() {
         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Cover image URL" value={form.cover_image} onChange={e => setForm({ ...form, cover_image: e.target.value })} />
         <label className="block text-xs text-charcoal/55">…or upload a cover photo from your device (crop &amp; adjust before upload)</label>
         <input type="file" accept="image/*" className="block text-xs" onChange={e => { const f = e.target.files?.[0]; if (f) setQueue([f]); e.currentTarget.value = ''; }} />
-        {form.cover_image && <img src={form.cover_image} alt="Cover preview" className="w-full h-28 object-cover rounded-xl" />}
+        {form.cover_image && <img src={form.cover_image} alt="Cover preview" className="w-28 aspect-[4/5] object-cover rounded-xl" />}
         <div className="grid grid-cols-2 gap-3">
           <select className="border rounded-xl px-3 py-2 text-sm" value={form.parent_section} onChange={e => setForm({ ...form, parent_section: e.target.value })}>
             <option value="events">Events</option><option value="kids">Kids</option><option value="general">General</option>

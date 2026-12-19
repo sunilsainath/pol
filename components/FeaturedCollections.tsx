@@ -112,7 +112,8 @@ export default function FeaturedCollections({
               type="button"
               onClick={() => { setFullIndex(null); setOpenId(c.id); }}
               aria-label={`Open ${c.title} photo pack`}
-              className="group relative block w-full aspect-[4/5] text-left overflow-hidden rounded-2xl sm:rounded-3xl shadow-soft img-zoom focus:outline-none focus-visible:ring-2 focus-visible:ring-mocha"
+              style={{ aspectRatio: '4 / 5' }}
+              className="group relative block w-full aspect-[4/5] self-start text-left overflow-hidden rounded-2xl sm:rounded-3xl shadow-soft img-zoom focus:outline-none focus-visible:ring-2 focus-visible:ring-mocha"
             >
               {c.cover_image ? (
                 <Image src={c.cover_image} alt={c.title} fill className="object-cover object-center"

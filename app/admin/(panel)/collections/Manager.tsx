@@ -218,7 +218,7 @@ export default function Manager() {
           <div>
             <label className="text-[11px] uppercase tracking-widest text-mocha">Cover image (upload from device)</label>
             <div className="mt-1 flex items-center gap-3">
-              <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-ivory border border-beige shrink-0 grid place-items-center">
+              <div className="relative w-20 aspect-[4/5] rounded-xl overflow-hidden bg-ivory border border-beige shrink-0 grid place-items-center">
                 {form.cover_image ? <img src={form.cover_image} alt="Cover preview" className="w-full h-full object-cover" /> : <ImageIcon size={22} className="text-mocha/50" />}
               </div>
               <div className="text-xs space-y-2">
@@ -256,7 +256,7 @@ export default function Manager() {
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {collections.map(c => (
             <div key={c.id} className={`bg-white rounded-2xl overflow-hidden shadow-soft border ${selectedId === c.id ? 'border-mocha ring-1 ring-mocha' : 'border-transparent'}`}>
-              <div className="relative h-40 bg-ivory">
+              <div className="relative w-full aspect-[4/5] bg-ivory">
                 {c.cover_image ? <img src={c.cover_image} alt={c.title} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full grid place-items-center text-mocha/40"><ImageIcon size={28} /></div>}
                 <span className={`absolute top-2 right-2 text-[10px] uppercase tracking-wider rounded-full px-2.5 py-1 ${c.is_active ? 'bg-white/90 text-charcoal' : 'bg-charcoal/80 text-white'}`}>{c.is_active ? 'Active' : 'Hidden'}</span>
               </div>
@@ -365,7 +365,8 @@ export default function Manager() {
         <PhotoAdjustModal
           queue={photoQueue}
           defaultAspect={4 / 5}
-          heading="Adjust pack photo"
+          lockAspect
+          heading="Adjust pack photo (4:5)"
           onUpload={uploadPhotoAdjusted}
           onClose={closePhotoQueue}
         />

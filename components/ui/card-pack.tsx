@@ -528,7 +528,7 @@ export function CardPack({ packs, className = "", onCardClick }: Props) {
             e.currentTarget.style.setProperty("--cy", `${(((e.clientY - b.top) / b.height) * 100).toFixed(1)}%`);
           }}
         >
-          <div className="relative aspect-[5/7] [transform:rotateY(180deg)] [transform-style:preserve-3d]">
+          <div className="relative aspect-[4/5] [transform:rotateY(180deg)] [transform-style:preserve-3d]">
             <div
               className={`absolute inset-0 overflow-hidden rounded-[7%/5%] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.45)] [backface-visibility:hidden]`}
               style={{ background: c.tone ?? "#f4f1ec" }}
